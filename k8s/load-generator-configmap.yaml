@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: load-generator-config
+  namespace: ecc6sn
+data:
+  BACKEND_URL: "http://python-backend:5000"
+  REQUEST_INTERVAL: "1"
+  COMPUTE_DURATION: "10"
+  CONCURRENT_REQUESTS: "10"

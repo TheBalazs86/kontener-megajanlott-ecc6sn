@@ -1,0 +1,66 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: {{ .Release.Namespace }}
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html lang="hu">
+    <head>
+        <meta charset="UTF-8">
+        <title>{{ .Values.nginx.pageTitle }}</title>
+        <style>
+            body { font-family: Arial, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; }
+            button { padding: 10px 16px; margin: 6px 6px 6px 0; cursor: pointer; font-size: 14px; }
+            pre { background: #f4f4f4; padding: 15px; border-radius: 6px; overflow-x: auto; }
+        </style>
+    </head>
+    <body>
+        <h1>{{ .Values.nginx.pageTitle }}</h1>
+        <p>Nginx Frontend + Python Backend (HPA &amp; Helm)</p>
+        <div>
+            <button onclick="callApi('/api/message')">Get Message (/api/message)</button>
+            <button onclick="callApi('/api/info')">Get Backend Info (/api/info)</button>
+            <button onclick="callApi('/api/compute?seconds=3')">Run Compute 3s (/api/compute)</button>
+            <button onclick="callApi('/health')">Health Check (/health)</button>
+        </div>
+        <h3>Válasz a backendtől:</h3>
+        <pre id="output">Kattints valamelyik gombra a kérés indításához...</pre>
+        <script>
+            async function callApi(url) {
+                const out = document.getElementById('output');
+                out.textContent = 'Kérés folyamatban: ' + url + ' ...';
+                try {
+                    const res = await fetch(url);
+                    const data = await res.json();
+                    out.textContent = JSON.stringify(data, null, 2);
+                } catch (err) {
+                    out.textContent = 'Hiba: ' + err;
+                }
+            }
+        </script>
+    </body>
+    </html>
+  nginx.conf: |
+    server {
+        listen {{ .Values.nginx.service.targetPort }};
+        server_name localhost;
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+
+        location /api/ {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }};
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+
+        location = /health {
+            proxy_pass http://python-backend:{{ .Values.python.service.port }}/health;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+        }
+    }

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: ecc6snHW
+description: Two-Tier Web Application with Nginx, Python, Kubernetes HPA and Helm
+type: application
+version: 1.0.0
+appVersion: "1.0"
