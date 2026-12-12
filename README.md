@@ -1,19 +1,3 @@
-\# Two-Tier Web Application with Nginx, Python, Kubernetes HPA and Helm
-
-
-
-\*\*Neptun code / Namespace:\*\* `ecc6sn`  
-
-\*\*Helm Chart name:\*\* `ecc6snHW`  
-
-\*\*Docker Hub repository:\*\* `dombalazs/python-homework` (`1.0`, `2.0`)
-
-
-
-\---
-
-
-
 \## 1. Application Overview
 
 
